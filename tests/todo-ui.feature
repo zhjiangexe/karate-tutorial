@@ -37,3 +37,8 @@ Feature: todo UI
     * driver baseUrl
     * click('{button}刪除')
     * waitUntil("!document.querySelector('.todo-item')")
+
+  Scenario: 輸入空白不會新增待辦事項
+    * driver baseUrl
+    * click('#add-todo-button')
+    * match exists('.todo-item') == false
