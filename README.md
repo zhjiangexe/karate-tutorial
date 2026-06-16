@@ -6,9 +6,12 @@
 
 ```
 docs/bdd/todo.feature        給人讀的 BDD / Gherkin 規格（純文件，不可執行）
-tests/todo.feature           對應的 Karate feature file（可執行測試）
-src/server.js               被測試的 API 本身（Express，記憶體儲存，沒有資料庫）
-karate-config.js            Karate 設定，指向本機 API
+tests/todo.feature           對應的 Karate feature file（可執行測試，純 API）
+tests/todo-ui.feature        對應的 Karate UI 測試（Chrome CDP driver，操作 public/ 底下的頁面）
+src/server.js               被測試的 API 本身（Express，記憶體儲存，沒有資料庫，同時服務 public/ 靜態頁面）
+public/index.html           待辦清單頁面結構
+public/app.js                頁面行為，呼叫既有的 /todos API
+karate-config.js            Karate 設定，指向本機 API，並指定 Chrome 執行檔路徑
 karate-runner.js            npm test 會呼叫的小腳本：第一次執行時自動下載官方 standalone jar 到 .karate/，之後直接重用
 ```
 
