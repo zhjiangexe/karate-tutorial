@@ -98,6 +98,8 @@ Feature: todo API
 
 對照著看會發現,`Given 已經有一筆待辦事項「買牛奶」`變成了先 POST 建立一次；`Then 這筆待辦事項的狀態應該變成已完成`變成了 `match response.done == true`。場景命名、場景數量、case 的順序完全沒變，只是每一步從敘述變成了動作。這就是 Karate feature file 讀起來不像「測試程式碼」、而像「會動的文件」的原因。
 
+第一個 scenario 裡的 `match response == { id: '#string', title: '買牛奶', done: false }` 還用到了 Karate 的模糊比對符號：`#string` 不是字面值，意思是「這個欄位只要是字串就算過」。因為 `id` 是伺服器隨機產生的，沒辦法寫死比對精確值，這時就用型態比對取代。同樣的符號還有 `#number`、`#boolean`、`#regex` 等，遇到只在乎型態或格式、不在乎具體數值的欄位時很好用。
+
 ## AI 進來之後，這個翻譯的過程變輕了
 
 過去從一份模糊的需求文件走到上面那組具體場景,中間要有人坐下來把規則具象化:這個 API 的 path 是什麼、status code 該是多少、邊界情況有哪些。這本質上是 example mapping——把抽象的規則,變成具體的範例。
