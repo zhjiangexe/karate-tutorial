@@ -150,6 +150,20 @@ Karate 的範圍比單純的 API 測試大——它同時支援瀏覽器自動�
 
 跑完測試直接在 `target/karate-reports` 生出互動式 HTML 報表，失敗的步驟自動截圖，可以依 tag 篩選、展開巢狀的 `call`，不需要再另外接 Allure 之類的工具。
 
+### 報表長什麼樣子
+
+整套 `npm test` 跑完，Summary 頁面會列出每個 feature 的通過率跟耗時：
+
+![Karate Summary 報表](images/karate-report-summary.png)
+
+點進某個 feature，可以看到每個 scenario 展開後的完整步驟，連 UI 測試裡的 `driver`、`input`、`click` 這些動作也都一步一步記錄下來：
+
+![todo-ui.feature 的詳細執行步驟](images/karate-report-ui-feature-detail.png)
+
+另外還有一個 Timeline 視圖，把所有 scenario 依執行順序畫成時間軸，一眼就看得出哪個 scenario 拖慢了整體時間（這個例子裡，UI 測試啟動瀏覽器的那個 scenario 明顯比其他 API scenario 慢很多）：
+
+![Execution Timeline 視圖](images/karate-report-timeline.png)
+
 ## 小結
 
 Karate v2 把安裝、設定都簡化到只剩幾個檔案，瀏覽器測試跟 API 測試共用同一套 Gherkin 語法，加上內建的互動式報表，整套工具鏈算是相當完整。
