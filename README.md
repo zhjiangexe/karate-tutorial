@@ -5,7 +5,8 @@
 ## 結構
 
 ```
-docs/bdd/todo.feature        給人讀的 BDD / Gherkin 規格（純文件，不可執行）
+docs/bdd/todo.feature        給人讀的 BDD / Gherkin 規格（純文件，不可執行，對應 tests/todo.feature）
+docs/bdd/todo-ui.feature     給人讀的 BDD / Gherkin 規格（網頁畫面版，對應 tests/todo-ui.feature）
 tests/todo.feature           對應的 Karate feature file（可執行測試，純 API）
 tests/todo-ui.feature        對應的 Karate UI 測試（Chrome CDP driver，操作 public/ 底下的頁面）
 src/server.js               被測試的 API 本身（Express，記憶體儲存，沒有資料庫，同時服務 public/ 靜態頁面）
