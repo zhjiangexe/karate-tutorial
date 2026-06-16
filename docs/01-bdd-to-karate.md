@@ -106,6 +106,6 @@ Feature: todo API
 
 ## 不只是 API：瀏覽器測試跟內建報表
 
-Karate 的範圍比單純的 API 測試大——它同時支援瀏覽器自動化，讓你在同一個 feature file 裡先用 API 建好資料，再開瀏覽器驗證畫面，執行完還會自動生成互動式 HTML 報表。安裝設定、實際語法跟我踩過的幾個雷，留在下一篇技術篇細講，那篇也附了一個真的會動的待辦清單頁面當例子。
+Karate 的範圍比單純的 API 測試大——它同時支援瀏覽器自動化，讓你在同一個 feature file 裡先用 API 建好資料，再開瀏覽器驗證畫面，執行完還會自動生成互動式 HTML 報表。安裝設定跟瀏覽器測試的實際語法，留在下一篇技術篇細講，那篇也附了一個真的會動的待辦清單頁面當例子。
 
 上面這組 API 範例的完整可執行程式碼（含 Express 後端跟 Karate feature file）放在這個 repo 的 `docs/bdd/todo.feature` 跟 `tests/todo.feature`；對應的網頁畫面版則是 `docs/bdd/todo-ui.feature` 跟 `tests/todo-ui.feature`，下一篇會細講。
