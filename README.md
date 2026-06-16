@@ -31,16 +31,27 @@ karate-runner.js            npm test 會呼叫的小腳本：第一次執行時�
 npm install
 ```
 
-開一個 terminal 啟動 API：
+開一個 terminal 啟動前後端（同一個 Express server，同時服務 `/todos` API 跟 `public/` 底下的網頁畫面）：
 
 ```bash
 npm start
 ```
 
-開另一個 terminal 跑測試：
+啟動後用瀏覽器打開 http://localhost:3000 可以看到待辦清單頁面，API 在同一個 port 的 `/todos`。
+
+開另一個 terminal 跑 Karate 測試（API + UI 全部一起跑）：
 
 ```bash
 npm test
 ```
+
+只想跑其中一個 feature file：
+
+```bash
+java -jar .karate/karate-2.0.10.jar tests/todo.feature      # 只跑 API 測試
+java -jar .karate/karate-2.0.10.jar tests/todo-ui.feature   # 只跑 UI 測試（會啟動 karate-config.js 裡設定的 Chrome）
+```
+
+跑 UI 測試前要先用 `npm start` 把服務啟動起來，Karate 不會幫你啟動。
 
 測試報告會輸出在 `target/karate-reports/index.html`。
