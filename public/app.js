@@ -17,8 +17,14 @@ function renderTodos(todos) {
     const title = document.createElement('span');
     title.className = 'todo-title';
     title.textContent = todo.title;
-    li.append(title);
 
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.className = 'todo-done-checkbox';
+    checkbox.checked = todo.done;
+    checkbox.addEventListener('change', () => toggleDone(todo.id, checkbox.checked));
+
+    li.append(title, checkbox);
     listEl.append(li);
   }
 }
@@ -32,6 +38,15 @@ async function addTodo() {
     body: JSON.stringify({ title })
   });
   inputEl.value = '';
+  await loadTodos();
+}
+
+async function toggleDone(id, done) {
+  await fetch(`/todos/${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ done })
+  });
   await loadTodos();
 }
 

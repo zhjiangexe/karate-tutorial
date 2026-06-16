@@ -12,3 +12,18 @@ Feature: todo UI
     * input('#new-todo-input', '買牛奶')
     * click('#add-todo-button')
     * match text('.todo-title') == '買牛奶'
+
+  Scenario: 將待辦事項標記為已完成
+    Given path 'todos'
+    And request { title: '買牛奶' }
+    When method post
+    Then status 201
+    * def todoId = response.id
+
+    * driver baseUrl
+    * click('.todo-done-checkbox')
+
+    Given path 'todos', todoId
+    When method get
+    Then status 200
+    And match response.done == true
