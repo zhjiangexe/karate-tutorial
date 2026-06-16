@@ -5,8 +5,8 @@
 ## 結構
 
 ```
-docs/bdd/org-unit.feature   給人讀的 BDD / Gherkin 規格（純文件，不可執行）
-tests/org-unit.feature      對應的 Karate feature file（可執行測試）
+docs/bdd/todo.feature        給人讀的 BDD / Gherkin 規格（純文件，不可執行）
+tests/todo.feature           對應的 Karate feature file（可執行測試）
 src/server.js               被測試的 API 本身（Express，記憶體儲存，沒有資料庫）
 karate-config.js            Karate 設定，指向本機 API
 karate-runner.js            npm test 會呼叫的小腳本：第一次執行時自動下載官方 standalone jar 到 .karate/，之後直接重用

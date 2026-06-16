@@ -4,65 +4,57 @@ const crypto = require('crypto');
 const app = express();
 app.use(express.json());
 
-const orgUnits = new Map();
+const todos = new Map();
 
-app.post('/org-units', (req, res) => {
-  const { name } = req.body;
-  if (!name) {
-    return res.status(400).json({ error: 'name is required' });
-  }
-  const nameTaken = [...orgUnits.values()].some((unit) => unit.name === name);
-  if (nameTaken) {
-    return res.status(409).json({ error: 'org_unit name already exists' });
+app.post('/todos', (req, res) => {
+  const { title } = req.body;
+  if (!title) {
+    return res.status(400).json({ error: 'title is required' });
   }
   const id = crypto.randomUUID();
-  const orgUnit = { id, name, members: [] };
-  orgUnits.set(id, orgUnit);
-  res.status(201).json(orgUnit);
+  const todo = { id, title, done: false };
+  todos.set(id, todo);
+  res.status(201).json(todo);
 });
 
-app.get('/org-units', (req, res) => {
-  res.status(200).json([...orgUnits.values()]);
+app.get('/todos', (req, res) => {
+  res.status(200).json([...todos.values()]);
 });
 
-app.get('/org-units/:id', (req, res) => {
-  const orgUnit = orgUnits.get(req.params.id);
-  if (!orgUnit) {
-    return res.status(404).json({ error: 'org_unit not found' });
+app.get('/todos/:id', (req, res) => {
+  const todo = todos.get(req.params.id);
+  if (!todo) {
+    return res.status(404).json({ error: 'todo not found' });
   }
-  res.status(200).json(orgUnit);
+  res.status(200).json(todo);
 });
 
-app.post('/org-units/:id/members', (req, res) => {
-  const orgUnit = orgUnits.get(req.params.id);
-  if (!orgUnit) {
-    return res.status(404).json({ error: 'org_unit not found' });
+app.patch('/todos/:id', (req, res) => {
+  const todo = todos.get(req.params.id);
+  if (!todo) {
+    return res.status(404).json({ error: 'todo not found' });
   }
-  const { email } = req.body;
-  if (!email) {
-    return res.status(400).json({ error: 'email is required' });
+  if (typeof req.body.done === 'boolean') {
+    todo.done = req.body.done;
   }
-  if (!orgUnit.members.includes(email)) {
-    orgUnit.members.push(email);
-  }
-  res.status(200).json(orgUnit);
+  res.status(200).json(todo);
 });
 
-app.delete('/org-units/:id', (req, res) => {
-  if (!orgUnits.has(req.params.id)) {
-    return res.status(404).json({ error: 'org_unit not found' });
+app.delete('/todos/:id', (req, res) => {
+  if (!todos.has(req.params.id)) {
+    return res.status(404).json({ error: 'todo not found' });
   }
-  orgUnits.delete(req.params.id);
+  todos.delete(req.params.id);
   res.status(204).send();
 });
 
 // 測試專用：清空狀態，讓每個 Karate scenario 都從乾淨狀態開始。
 app.delete('/__reset', (req, res) => {
-  orgUnits.clear();
+  todos.clear();
   res.status(204).send();
 });
 
 const port = process.env.PORT || 3000;
 app.listen(port, () => {
-  console.log(`org-unit demo server listening on port ${port}`);
+  console.log(`todo demo server listening on port ${port}`);
 });
