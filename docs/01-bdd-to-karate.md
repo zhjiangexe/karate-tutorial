@@ -144,7 +144,7 @@ feature file 裡用 `* url baseUrl` 取這個值，要切環境就用 `karate.en
 
 ## 不只是 API：瀏覽器測試與內建報表
 
-Karate 的範圍比單純的 API 測試大——它同時支援瀏覽器自動化，讓你在同一個 feature file 裡先用 API 建好資料，再開瀏覽器驗證畫面，執行完還會自動生成互動式 HTML 報表。
+Karate 的範圍比單純的 API 測試大——它同時支援瀏覽器自動化，讓你在同一個 feature file 裡先用 API 建好資料，再開瀏覽器驗證畫面。
 
 提一個版本細節：**v1 對 Playwright 有實驗性整合，但 v2 的 Playwright 支援還在規劃中，尚未正式發布**。v2 現在能用的是 CDP（速度快，限 Chrome/Edge）跟 W3C WebDriver（跨瀏覽器，但拿不到 CDP 的進階能力）。這個 repo 的 `tests/todo-ui.feature` 用 CDP driver 對 `public/` 底下的待辦清單頁面寫了一組 UI 測試，完整語法可以直接參考。
 
