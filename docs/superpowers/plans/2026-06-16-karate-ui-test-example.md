@@ -427,8 +427,10 @@ Feature: todo UI
 
     * driver baseUrl
     * click('{button}刪除')
-    * match exists('.todo-item') == false
+    * waitUntil("!document.querySelector('.todo-item')")
 ```
+
+（補充：原本用 `match exists('.todo-item') == false` 會有 race condition——`exists()` 是即時檢查，不會等點擊觸發的非同步 `fetch` + 重新渲染完成，所以實測時即使刪除邏輯正確也會抓到刪除前的瞬間畫面而判斷失敗。改用 `waitUntil()` 輪詢直到條件成立才繼續，才是正確做法。）
 
 - [ ] **Step 2: 跑整個檔案，確認第三個 Scenario 失敗**
 

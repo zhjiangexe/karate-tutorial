@@ -24,7 +24,12 @@ function renderTodos(todos) {
     checkbox.checked = todo.done;
     checkbox.addEventListener('change', () => toggleDone(todo.id, checkbox.checked));
 
-    li.append(title, checkbox);
+    const deleteButton = document.createElement('button');
+    deleteButton.className = 'todo-delete-button';
+    deleteButton.textContent = '刪除';
+    deleteButton.addEventListener('click', () => deleteTodo(todo.id));
+
+    li.append(title, checkbox, deleteButton);
     listEl.append(li);
   }
 }
@@ -47,6 +52,11 @@ async function toggleDone(id, done) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ done })
   });
+  await loadTodos();
+}
+
+async function deleteTodo(id) {
+  await fetch(`/todos/${id}`, { method: 'DELETE' });
   await loadTodos();
 }
 

@@ -27,3 +27,13 @@ Feature: todo UI
     When method get
     Then status 200
     And match response.done == true
+
+  Scenario: 刪除一筆待辦事項
+    Given path 'todos'
+    And request { title: '買牛奶' }
+    When method post
+    Then status 201
+
+    * driver baseUrl
+    * click('{button}刪除')
+    * waitUntil("!document.querySelector('.todo-item')")
