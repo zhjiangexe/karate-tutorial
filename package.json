@@ -1,0 +1,13 @@
+{
+  "name": "karate-tutorial",
+  "version": "1.0.0",
+  "private": true,
+  "description": "BDD feature file -> Karate feature file 最小可執行範例",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node karate-runner.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
