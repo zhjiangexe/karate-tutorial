@@ -1,10 +1,10 @@
 # 從 BDD 文件到 Karate Feature File：AI 輔助下的 Spec by Example
 
-Karate 在前兩年就有看到這樣的測試用工具，他把 Gherkin 的語法直接加上了可執行文件的元素，使得從寫 BDD 文件到寫測試程式稍微縮短了距離。而現在有了 AI 的開發工具，spec by example 變得更為容易，再轉乘 Karate feature file 閱讀也輕鬆一點。除了 e2e 測試，他還整合了瀏覽器自動化，作為 web app 的測試工具更為方便,自身也帶了 test report，讓整個開發流程更好些。
+Karate 把 Gherkin 語法直接變成可執行語言，縮短了寫 BDD 文件跟寫測試程式之間的距離。搭配現在的 AI 工具，草擬 spec by example 更快，轉成 Karate feature file 也更順手。除了 API 測試，它還整合瀏覽器自動化，並自帶互動式 test report，讓整套測試流程更完整。
 
 ## BDD 文件原本就是個「半成品」
 
-寫 BDD（行為驅動開發）文件的人都知道一個尷尬的現實：你寫的 Gherkin 場景再漂亮，它終究只是文件。`Given / When / Then` 排得整整齊齊,但跟「這個系統真的會這樣動」之間,還隔著一層——要有人把它翻譯成可執行的測試程式碼,而這個翻譯過程很容易跑掉。BA 寫的文件描述的是意圖,工程師寫的測試程式碼描述的是實作細節,兩者一旦分家,文件很快就會變成「沒人敢刪但也沒人會更新」的裝飾品。
+寫 BDD（行為驅動開發）文件的人都知道一個尷尬的現實：Gherkin 場景寫得再漂亮，終究只是文件，跟「系統真的會這樣動」之間還隔著一層——要有人翻譯成可執行的測試程式碼，這個翻譯過程很容易跑掉。BA 寫的文件描述意圖，工程師寫的測試程式碼描述實作細節，兩者一旦分家，文件很快就會變成「沒人敢刪但也沒人會更新」的裝飾品。
 
 Karate 想解的就是這個落差。它把 Gherkin 語法直接拿來當作可執行語言。寫 feature file 的人不需要懂 Java/JS 怎麼發 HTTP request、怎麼斷言 JSON 結構,他只要懂 Gherkin 跟一點 JSON。
 
@@ -102,10 +102,10 @@ Feature: todo API
 
 過去從一份模糊的需求文件走到上面那組具體場景,中間要有人坐下來把規則具象化:這個 API 的 path 是什麼、status code 該是多少、邊界情況有哪些。這本質上是 example mapping——把抽象的規則,變成具體的範例。
 
-現在可以讓 AI 工具先墊一層底。把需求文件、API 規格，甚至上面那份純 BDD 文件丟給 AI，讓它先草擬出對應的 Karate feature file，人再回頭審視、補邊界情況。這跟過去「先憑空想場景」的順序反過來了——變成「先有候選範例,再篩選跟修正」,認知負擔小很多。對我自己來說,這個轉變最大的好處不是省下打字的時間,而是 AI 草擬出來的範例常常會踩到我自己沒想到的邊界情況(例如上面那個「刪除不存在的待辦事項」case),反而補強了 spec by example 的完整度。
+現在可以讓 AI 工具先墊一層底：把需求文件、API 規格，甚至上面那份純 BDD 文件丟給它，先草擬出對應的 Karate feature file，人再回頭審視、補邊界情況。順序從「先憑空想場景」變成「先有候選範例，再篩選修正」，認知負擔小很多。對我來說最大的好處不是省打字時間，而是 AI 草擬的範例常會踩到我自己沒想到的邊界情況（例如上面「刪除不存在的待辦事項」這個 case），反而補強了 spec by example 的完整度。
 
 ## 不只是 API：瀏覽器測試跟內建報表
 
-Karate 的範圍比單純的 API 測試大一些——它同時支援瀏覽器自動化，讓你可以用同一套 Gherkin 語法，在同一個 feature file 裡先打 API 建好資料，再開瀏覽器驗證畫面有沒有正確顯示。執行完還會自動生成一份互動式的 HTML 報表。這部分的安裝設定、實際語法跟我自己踩過的一個雷，留在下一篇技術篇細講。
+Karate 的範圍比單純的 API 測試大——它同時支援瀏覽器自動化，讓你在同一個 feature file 裡先用 API 建好資料，再開瀏覽器驗證畫面，執行完還會自動生成互動式 HTML 報表。安裝設定、實際語法跟我踩過的幾個雷，留在下一篇技術篇細講，那篇也附了一個真的會動的待辦清單頁面當例子。
 
-上面這組範例的完整可執行程式碼（含 Express 後端跟 Karate feature file）放在這個 repo 的 `docs/bdd/todo.feature` 跟 `tests/todo.feature`。
+上面這組 API 範例的完整可執行程式碼（含 Express 後端跟 Karate feature file）放在這個 repo 的 `docs/bdd/todo.feature` 跟 `tests/todo.feature`；對應的網頁畫面版則是 `docs/bdd/todo-ui.feature` 跟 `tests/todo-ui.feature`，下一篇會細講。

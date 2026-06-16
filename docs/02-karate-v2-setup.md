@@ -1,4 +1,4 @@
-# Karate v2 實戰要點：安裝、設定，跟一個我真的踩到的雷
+# Karate v2 實戰要點：安裝、設定，跟幾個我真的踩到的雷
 
 延續第一篇的 `todo` 範例，這篇只記重要的部分。
 
@@ -62,9 +62,9 @@ karate.executable = function () {
 };
 ```
 
-它寫死去 Maven Central 抓 `io.karatelabs:karate-core:<版本>:all` 這個 classifier（`all` 代表打包了所有依賴的 fat jar）。但 Karate v2 已經不發這個 classifier 了——v2 的做法是直接在 GitHub Releases 發一個獨立的 standalone jar，跟 Maven Central 上的 plain jar 是分開的兩個東西。`@karatelabs/karate` 這個 npm 套件最後一次更新是 2024-08-06，比 v2 發布（2026-03-26）早了一年半，沒人去更新它去配合 v2 的新發布方式，所以現在裝這個套件 100% 會失敗，跟你指定哪個版本無關（連 `npm install` 的 preinstall 階段就會先用內部寫死的 `LATEST` 去試,根本走不到你自己的程式碼）。
+它寫死去 Maven Central 抓 `io.karatelabs:karate-core:<版本>:all` 這個 classifier（`all` 代表打包所有依賴的 fat jar）。但 v2 已經不發這個 classifier 了，改成直接在 GitHub Releases 發一個獨立的 standalone jar，跟 Maven Central 上的 plain jar 是兩個東西。`@karatelabs/karate` 最後一次更新是 2024-08-06，比 v2 發布早了一年半，沒人跟著新的發布方式更新，所以現在裝這個套件無論指定哪個版本都會失敗——連 `npm install` 的 preinstall 階段就先用內部寫死的 `LATEST` 去試，根本走不到你的程式碼。
 
-教訓很簡單：**官方週邊套件不代表跟著官方核心版本同步更新**，尤其是 wrapper 類的套件，一旦核心發行方式換了（這次是 fat-jar classifier 改成 GitHub Release standalone jar），wrapper 沒人維護就直接斷掉。後來的解法是不繞這個套件，直接在一個小 Node 腳本裡用 `curl` 下載官方 standalone jar、快取起來、再用 `java -jar` 跑，一樣可以掛在 `npm test` 底下，JS 開發者一樣只要打一個指令：
+教訓很簡單：**官方週邊套件不代表跟著核心版本同步更新**，尤其是 wrapper 類套件，一旦核心發行方式換了（這次是 fat-jar classifier 改成 GitHub Release standalone jar），沒人維護就直接斷掉。後來的解法是繞過這個套件，用一個小 Node 腳本直接 `curl` 下載官方 standalone jar、快取起來、再用 `java -jar` 跑，一樣掛在 `npm test` 底下，JS 開發者照樣只打一個指令：
 
 ```javascript
 const { existsSync, mkdirSync } = require('fs');
@@ -82,7 +82,7 @@ execFileSync('java', ['-jar', jarPath, 'tests'], { stdio: 'inherit' });
 
 ## 一個容易忽略的坑：scenario 之間的狀態沒有重置
 
-寫這個 demo 時還撞到第二個問題：Karate 同一個 feature 裡的 scenario，是同一個跑起來的服務、同一份記憶體狀態，並不會幫你重置。如果沒處理，第一個 scenario 新增的「買牛奶」會一直留在清單裡，後面的 scenario 想驗證「清單應該是空的」或者想精確抓某一筆資料時，就會因為清單裡混了上一個 scenario 留下的資料而判斷錯誤。
+寫這個 demo 時還撞到第二個問題：同一個 feature 裡的 scenario 共用同一個跑起來的服務、同一份記憶體狀態，Karate 不會幫你重置。如果沒處理，第一個 scenario 新增的「買牛奶」會一直留在清單裡，後面想驗證「清單應該是空的」或精確抓某一筆資料時，就會因為混了上一個 scenario 的資料而判斷錯誤。
 
 解法是在 `Background` 裡加一個測試專用的 reset 呼叫，每個 scenario 開始前都先清空狀態：
 
@@ -98,7 +98,32 @@ Background:
 
 ## 瀏覽器測試現況：CDP 跟 W3C WebDriver，Playwright 還沒到位
 
-如果對「Karate 整合了 Playwright」有印象，這裡有個版本細節要提：根據官方文件現況，**v1 對 Playwright 有實驗性整合，但 v2 的 Playwright 支援目前還在規劃中，尚未正式發布**。v2 現在能用的是 CDP（速度快，限 Chrome/Edge）跟 W3C WebDriver（跨瀏覽器，但拿不到 CDP 的進階能力）。
+提一個版本細節：**v1 對 Playwright 有實驗性整合，但 v2 的 Playwright 支援還在規劃中，尚未正式發布**。v2 現在能用的是 CDP（速度快，限 Chrome/Edge）跟 W3C WebDriver（跨瀏覽器，但拿不到 CDP 的進階能力）。
+
+## 真實案例：待辦清單頁面的 UI 測試
+
+延續同一個 todo demo，這次把 UI 測試真的寫出來、跑起來，過程中又踩到兩個雷。
+
+第一個跟驅動設定有關。Karate 的 `{ key: value }` 這種 JSON-like 語法裡，沒加 `#(...)` 的裸詞會被當成字面字串，不是變數參照：
+
+```gherkin
+* configure driver = { type: 'chrome', executable: chromeExecutable, headless: true }
+```
+
+這樣寫，`executable` 實際拿到的是字串 `"chromeExecutable"` 本身。Karate 找不到這個路徑，會印一行警告然後靜默退回系統預設 Chrome——測試照樣綠燈，只是跑的瀏覽器不是你以為的那個。正確寫法要用內嵌運算式語法：
+
+```gherkin
+* configure driver = { type: 'chrome', executable: '#(chromeExecutable)', headless: true }
+```
+
+第二個是非同步操作的 race condition。點畫面上的刪除按鈕後，JS 是非同步發 `fetch` 再重新渲染，但 `match exists('.todo-item') == false` 是立即檢查，不會等這個流程跑完，導致邏輯明明是對的，測試卻不穩定地失敗。改用 `waitUntil()` 輪詢才是正確做法：
+
+```gherkin
+* click('{button}刪除')
+* waitUntil("!document.querySelector('.todo-item')")
+```
+
+完整範例（Express 多服務的靜態頁面、Karate UI feature file、對應的 BDD 文件）都在這個 repo 的 `public/`、`tests/todo-ui.feature`、`docs/bdd/todo-ui.feature`。
 
 ## 內建測試報表
 
@@ -106,7 +131,7 @@ Background:
 
 ## 小結
 
-這次踩到的兩個坑——npm wrapper 跟不上核心版本、scenario 之間狀態沒重置——都不是 Karate 本身的 bug，但都是「裝起來看起來會動，跑下去才發現不對」的典型案例。實際把範例完整跑過一遍、而不是只看文件，還是省不掉的步驟。
+這次踩到的幾個坑——npm wrapper 跟不上核心版本、scenario 之間狀態沒重置、driver 設定裡的裸詞變數陷阱、非同步操作的 race condition——都不是 Karate 本身的 bug，但都是「裝起來看起來會動，跑下去才發現不對」的典型案例。實際把範例完整跑過一遍、而不是只看文件，還是省不掉的步驟。
 
 ---
 
